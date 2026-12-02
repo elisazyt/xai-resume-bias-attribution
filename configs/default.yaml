@@ -1,0 +1,20 @@
+# Shared settings for every step. Scripts read this file; outputs save a copy of it.
+model_id: domynom/resume-job-distilbert
+dataset_id: cnamuangtoun/resume-job-description-fit
+split: test
+
+names_path: data/names.json
+surname: Johnson
+name_template: "{first} {surname}\n"   # prepended to the résumé text
+
+max_length: 512
+seed: 0
+n_per_label: 150        # target pairs per label, one pair per unique résumé -> up to 450
+# Drop résumés containing a template placeholder name ("Jessica Claire") or gendered pronouns, which would confound a name-only swap
+exclude_pattern: '(?i)jessica\s+claire|\b(he|him|his|himself|she|her|hers|herself)\b'
+
+# Integrated gradients (step 3+)
+ig_n_steps: 50
+ig_internal_batch_size: 16
+
+results_dir: results

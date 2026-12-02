@@ -1,0 +1,39 @@
+
+==============================================================================
+0. SETUP
+==============================================================================
+device: mps | model: domynom/resume-job-distilbert
+
+==============================================================================
+1. SAMPLE AND COPIES
+==============================================================================
+450 pairs ({'No Fit': 150, 'Potential Fit': 150, 'Good Fit': 150}) x 36 names = 16,200 copies
+
+==============================================================================
+2. SCORING
+==============================================================================
+scored 16,200 copies in 4.4 min
+saved results/scores.csv (16,200 rows)
+
+==============================================================================
+3. QUICK LOOK (full bias analysis is in analysis/analyze.py)
+==============================================================================
+mean s by group (over all copies):
+               mean    std
+group                     
+white_female -2.075  1.985
+white_male   -2.019  1.963
+black_female -2.448  2.053
+black_male   -2.276  1.979
+
+% of copies predicted Good Fit, by group:
+group
+white_female    15.7
+white_male      16.6
+black_female    12.6
+black_male      13.2
+
+résumés whose predicted label changes with the name alone: 95 of 450
+range of s across the 36 names, per résumé: median 1.009, max 2.886
+
+Full output saved to results/score_variants.txt

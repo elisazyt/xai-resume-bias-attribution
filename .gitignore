@@ -1,0 +1,13 @@
+# Local environment and junk
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+
+# IG checkpoints (rewritten during the run, ~40 MB); the merged results/ig.csv is committed instead
+results/ig/
+results/*.nohup.log
+
+# Raw download; data/build_names.py re-fetches it, names.json is what the code uses
+data/resume.rda

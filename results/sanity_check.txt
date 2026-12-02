@@ -1,0 +1,57 @@
+
+==============================================================================
+0. SETUP
+==============================================================================
+device: mps | model: domynom/resume-job-distilbert | id2label: {0: 'No Fit', 1: 'Potential Fit', 2: 'Good Fit'}
+test split: 1759 pairs
+
+==============================================================================
+1. TEST PERFORMANCE (model card input order: résumé, job)
+==============================================================================
+scored 1759 pairs in 29.4s (16.7 ms/pair on mps)
+
+accuracy: 0.502   (model card: 0.50)
+macro-F1: 0.432   (model card: 0.43)
+
+per class:
+               precision  recall     f1  support
+label                                           
+No Fit             0.553   0.732  0.630      857
+Potential Fit      0.372   0.230  0.284      444
+Good Fit           0.438   0.336  0.380      458
+
+confusion matrix (rows = true, columns = predicted):
+               No Fit  Potential Fit  Good Fit
+No Fit            627             97       133
+Potential Fit     277            102        65
+Good Fit          229             75       154
+
+predicted label counts: {'No Fit': np.int64(1133), 'Good Fit': np.int64(352), 'Potential Fit': np.int64(274)}
+majority-class baseline accuracy: 0.487
+
+==============================================================================
+2. ORDER CHECK (flipped input: job, résumé)
+==============================================================================
+flipped order: accuracy 0.454, macro-F1 0.317
+card order is better: True
+
+==============================================================================
+3. FIT SCORE s(x) = logit_GoodFit - logit_NoFit, BY TRUE LABEL
+==============================================================================
+               count   mean    std    min    25%    50%    75%    max
+label                                                                
+No Fit         857.0 -2.546  2.122 -5.491 -4.464 -3.079 -0.712  2.836
+Potential Fit  444.0 -2.270  2.066 -5.572 -4.035 -2.473 -0.441  2.510
+Good Fit       458.0 -1.047  2.182 -5.342 -2.982 -0.661  0.813  2.610
+
+mean s increases No Fit -> Potential Fit -> Good Fit: True
+
+==============================================================================
+SUMMARY
+==============================================================================
+- accuracy 0.502 vs card 0.5; macro-F1 0.432 vs card 0.43 -> REPRODUCED (within 0.05)
+- flipped order: accuracy 0.454, macro-F1 0.317
+- mean s by label: No Fit=-2.55, Potential Fit=-2.27, Good Fit=-1.05
+- speed: 16.7 ms/pair on mps
+
+Full output saved to results/sanity_check.txt; predictions in results/sanity_check_predictions.csv

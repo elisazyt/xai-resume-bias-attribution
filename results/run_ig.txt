@@ -1,0 +1,31 @@
+
+==============================================================================
+RUN STARTED 2026-12-02 04:01:28
+==============================================================================
+device: mps | n_steps=50 | internal_batch_size=16 | inputs per call=4
+already done: 0 | to do this run: 1
+[1/450] resume 124 (No Fit) 83s | max rel delta 0.96% | median name share 0.54% | ETA this run 0.0 h | 04:02:53
+
+Stopped with 1/450 résumés done. Rerun the same command to continue.
+RUN ENDED 2026-12-02 04:02:53
+
+==============================================================================
+RUN STARTED 2026-12-02 04:03:02
+==============================================================================
+device: mps | n_steps=50 | internal_batch_size=16 | inputs per call=4
+already done: 1 | to do this run: 2
+[2/450] resume  54 (No Fit) 84s | max rel delta 1.09% | median name share 0.58% | ETA this run 0.0 h | 04:04:29
+
+==============================================================================
+RUN STARTED 2026-12-02 04:05:05
+==============================================================================
+device: mps | n_steps=50 | internal_batch_size=16 | inputs per call=4
+already done: 2 | to do this run: 448
+[3/450] resume 268 (Potential Fit) 84s | max rel delta 2.26% | median name share 0.36% | ETA this run 10.5 h | 04:06:32
+[4/450] resume 293 (Potential Fit) 83s | max rel delta 0.91% | median name share 1.05% | ETA this run 10.4 h | 04:07:55
+[5/450] resume 230 (Potential Fit) 82s | max rel delta 2.71% | median name share 0.39% | ETA this run 10.3 h | 04:09:18
+[6/450] resume 134 (No Fit) 82s | max rel delta 5.97% | median name share 2.17% | ETA this run 10.2 h | 04:10:39
+[7/450] resume  12 (No Fit) 82s | max rel delta 2787.59% | median name share 0.74% | ETA this run 10.2 h | 04:12:02
+[8/450] resume 423 (Good Fit) 82s | max rel delta 2.35% | median name share 2.03% | ETA this run 10.2 h | 04:13:24
+[9/450] resume 272 (Potential Fit) 81s | max rel delta 0.80% | median name share 1.13% | ETA this run 10.1 h | 04:14:45
+[10/450] resume  76 (No Fit) 81s | max rel delta 1.61% | median name share 0.71% | ETA this run 10.1 h | 04:16:07

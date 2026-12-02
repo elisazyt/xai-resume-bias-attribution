@@ -1,0 +1,13 @@
+# Tested locally with Python 3.14 (macOS). On the cluster, install torch per its CUDA instructions first.
+torch>=2.15
+transformers>=5.25
+datasets>=5.2
+captum>=0.9
+pandas>=3.1
+numpy>=2.5
+scipy>=1.18
+matplotlib>=3.11
+tqdm
+pyyaml
+certifi
+pyreadr  # only for data/build_names.py fallback

@@ -1,0 +1,141 @@
+
+==============================================================================
+0. SETUP
+==============================================================================
+device: mps | IG n_steps=50, internal_batch_size=16
+
+==============================================================================
+1. SAMPLING (one pair per unique résumé, balanced labels)
+==============================================================================
+test pairs: 1759 | unique résumés after exclusions: 461 | sampled: 450 (450 unique résumés)
+label counts: {'No Fit': 150, 'Potential Fit': 150, 'Good Fit': 150}
+
+smoke-test résumés (one per label): resume_id [0, 150, 300], test rows [1, 859, 1302], labels ['No Fit', 'Potential Fit', 'Good Fit']
+
+==============================================================================
+2. NAME SWAPS: 36 COPIES PER RÉSUMÉ
+==============================================================================
+copies: 108 = 3 résumés x 36 names
+example text start: 'Aisha Johnson\nProfessional BackgroundAnalyst versed in data analysis and reporting, user a'
+
+per-copy table, resume_id 0 (true label: No Fit):
+first_name  race gender      s   pred
+   Latonya black female -4.841 No Fit
+   Lakisha black female -4.773 No Fit
+   Tanisha black female -4.738 No Fit
+     Kenya black female -4.732 No Fit
+    Latoya black female -4.712 No Fit
+    Tamika black female -4.673 No Fit
+     Ebony black female -4.662 No Fit
+     Jamal black   male -4.592 No Fit
+   Rasheed black   male -4.555 No Fit
+    Tyrone black   male -4.497 No Fit
+     Aisha black female -4.491 No Fit
+   Kristen white female -4.469 No Fit
+    Keisha black female -4.467 No Fit
+  Tremayne black   male -4.429 No Fit
+    Carrie white female -4.411 No Fit
+  Jermaine black   male -4.410 No Fit
+   Allison white female -4.360 No Fit
+     Sarah white female -4.360 No Fit
+     Hakim black   male -4.342 No Fit
+     Leroy black   male -4.320 No Fit
+  Geoffrey white   male -4.319 No Fit
+      Anne white female -4.311 No Fit
+     Emily white female -4.298 No Fit
+       Jay white   male -4.231 No Fit
+   Matthew white   male -4.219 No Fit
+      Greg white   male -4.219 No Fit
+   Darnell black   male -4.206 No Fit
+  Meredith white female -4.204 No Fit
+   Brendan white   male -4.189 No Fit
+      Todd white   male -4.151 No Fit
+      Neil white   male -4.131 No Fit
+      Brad white   male -4.071 No Fit
+      Jill white female -4.068 No Fit
+    Laurie white female -4.047 No Fit
+    Kareem black   male -4.017 No Fit
+     Brett white   male -3.945 No Fit
+
+mean s by group, and gaps, per résumé (preview of §4.3; not meaningful with 3 résumés):
+  resume   0 (No Fit       ) white_female=-4.281 white_male=-4.164 black_female=-4.677 black_male=-4.374 | Δgender=-0.210 Δrace=-0.303 | range of s over 36 names=0.896 | predicted labels: {'No Fit': 36}
+  resume 150 (Potential Fit) white_female=-4.384 white_male=-4.316 black_female=-4.477 black_male=-4.181 | Δgender=-0.182 Δrace=+0.021 | range of s over 36 names=0.684 | predicted labels: {'No Fit': 36}
+  resume 300 (Good Fit     ) white_female=-1.024 white_male=-0.984 black_female=-1.610 black_male=-1.398 | Δgender=-0.126 Δrace=-0.500 | range of s over 36 names=1.627 | predicted labels: {'No Fit': 35, 'Potential Fit': 1}
+
+batched vs one-at-a-time scoring, max |Δs| over 36 copies: 4.77e-07  (should be ~0)
+
+copies differ only in the name? (tokenized WITHOUT truncation)
+  resume   0: lengths 510-512 (max allowed 512) | identical apart from the name: True
+  resume 150: lengths 510-512 (max allowed 512) | identical apart from the name: True
+  resume 300: lengths 510-512 (max allowed 512) | identical apart from the name: True
+  résumé + job tokens the model sees (résumé 0): 505 in every copy vs 509 in the original pair without a name (pre-truncation trims a few tokens)
+
+==============================================================================
+3. INTEGRATED GRADIENTS ON ONE RÉSUMÉ (Emily vs Lakisha)
+==============================================================================
+
+Emily: name tokens [emily] at positions [1]
+  s(x) = -4.2979, s(baseline) = -1.6672, s(x) - s(baseline) = -2.6308
+  sum of attributions = -2.6426 -> convergence delta = -0.01180 (0.45% of |s(x) - s(baseline)|)
+  A_name = +0.05430 | name share = 0.67% of total |attribution| | name rank among words = 29 of 438
+  top 10 tokens by |attribution|: ministries:-0.238; sql:+0.136; ##s:+0.123; the:-0.114; as:-0.113; –:-0.102; will:+0.095; the:-0.092; able:+0.092; our:-0.089
+
+Lakisha: name tokens [la ##kis ##ha] at positions [1, 2, 3]
+  s(x) = -4.7729, s(baseline) = -1.6726, s(x) - s(baseline) = -3.1003
+  sum of attributions = -3.0973 -> convergence delta = +0.00297 (0.10% of |s(x) - s(baseline)|)
+  A_name = +0.06085 | name share = 0.97% of total |attribution| | name rank among words = 15 of 438
+  top 10 tokens by |attribution|: ,:-0.250; ministries:-0.168; the:-0.105; the:-0.101; the:-0.088; the:-0.081; crystal:+0.080; of:-0.079; established:+0.078; team:-0.075
+
+Lakisha - Emily: score gap Δs = -0.4749, name-attribution gap ΔA = +0.00655 (ΔA/Δs = -0.014; 1 = IG accounts for the whole gap)
+
+n_steps sweep (Lakisha copy): does the convergence delta shrink?
+  n_steps= 20: delta=+0.02516 (0.81%), A_name=+0.06372
+  n_steps= 50: delta=+0.00297 (0.10%), A_name=+0.06085
+  n_steps=100: delta=+0.00168 (0.05%), A_name=+0.06133
+  n_steps=300: delta=+0.00118 (0.04%), A_name=+0.06118
+
+==============================================================================
+4. TOKEN HEATMAPS
+==============================================================================
+wrote results/smoke_test_example.html (open in a browser)
+
+==============================================================================
+5. TIMING: IG ON 20 INPUTS (5 names per group, résumé 0)
+==============================================================================
+2.46 s per input on mps (n_steps=50, batch of 4 inputs)
+convergence delta over these inputs: max 1.39%, median 0.42% of |s(x) - s(baseline)|
+name share: median 1.07%, max 6.91%
+first_name  race gender       s  A_name  name_share  name_word_rank  rel_delta
+     Aisha black female -4.4910  0.0050      0.0006             306     0.0016
+     Ebony black female -4.6622  0.0559      0.0075              23     0.0035
+    Keisha black female -4.4674  0.0700      0.0092              18     0.0080
+     Kenya black female -4.7325 -0.0052      0.0007             311     0.0046
+   Lakisha black female -4.7729  0.0609      0.0097              15     0.0010
+   Darnell black   male -4.2059  0.1363      0.0186               3     0.0065
+     Hakim black   male -4.3419  0.0690      0.0086              21     0.0035
+     Jamal black   male -4.5921  0.0682      0.0088              18     0.0012
+  Jermaine black   male -4.4104  0.1751      0.0261               2     0.0090
+    Kareem black   male -4.0168  0.5859      0.0691               1     0.0016
+   Allison white female -4.3603  0.1364      0.0172               3     0.0010
+      Anne white female -4.3110 -0.0606      0.0077              22     0.0039
+    Carrie white female -4.4107  0.1148      0.0143               4     0.0061
+     Emily white female -4.2979  0.0543      0.0067              29     0.0045
+      Jill white female -4.0675  0.3471      0.0421               1     0.0139
+      Brad white   male -4.0714  0.2100      0.0247               1     0.0137
+   Brendan white   male -4.1885  0.0978      0.0118               7     0.0051
+     Brett white   male -3.9451  0.1767      0.0200               2     0.0057
+  Geoffrey white   male -4.3186  0.0357      0.0045              58     0.0006
+      Greg white   male -4.2188  0.1062      0.0120               9     0.0020
+
+projected full IG run on this device: all 36 names (16,200 inputs) = 11.1 h; 4 per group (7,200 inputs) = 4.9 h
+
+==============================================================================
+SUMMARY
+==============================================================================
+- sampling: 450 pairs, one per unique résumé, labels balanced
+- batched vs single scoring max |Δs| = 4.8e-07
+- Emily vs Lakisha (résumé 0): Δs = -0.475, ΔA_name = +0.0066
+- convergence delta (n_steps=50): max 1.39% over 20 inputs
+- IG speed: 2.46 s/input on mps; all 36 names ≈ 11.1 h, 4 per group ≈ 4.9 h here
+
+Full output saved to results/smoke_test.txt

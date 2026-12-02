@@ -1,0 +1,212 @@
+
+==============================================================================
+0. ENVIRONMENT
+==============================================================================
+python 3.14.2 | torch 2.15.0 | transformers 5.25.0 | datasets 5.2.0
+config: {'model_id': 'domynom/resume-job-distilbert', 'dataset_id': 'cnamuangtoun/resume-job-description-fit', 'split': 'test', 'names_path': 'data/names.json', 'surname': 'Johnson', 'name_template': '{first} {surname}\n', 'max_length': 512, 'seed': 0, 'n_per_label': 150, 'ig_n_steps': 50, 'ig_internal_batch_size': 16, 'results_dir': 'results'}
+
+==============================================================================
+1. MODEL
+==============================================================================
+model id:            domynom/resume-job-distilbert
+architecture:        ['DistilBertForSequenceClassification']
+parameters:          66,955,779 (~67.0M)
+id2label:            {0: 'No Fit', 1: 'Potential Fit', 2: 'Good Fit'}
+max positions:       512
+tokenizer:           BertTokenizer (fast=True), lowercases=True
+truncation side:     right
+
+==============================================================================
+2. DATASET
+==============================================================================
+DatasetDict({
+    train: Dataset({
+        features: ['resume_text', 'job_description_text', 'label'],
+        num_rows: 6241
+    })
+    test: Dataset({
+        features: ['resume_text', 'job_description_text', 'label'],
+        num_rows: 1759
+    })
+})
+label counts [train]: {'Good Fit': 1542, 'No Fit': 3143, 'Potential Fit': 1556}
+label counts [test]: {'Good Fit': 458, 'No Fit': 857, 'Potential Fit': 444}
+dataset labels match model labels: True
+dataset license (from card): None
+model license (from card):   apache-2.0
+
+[test] unique résumés: 477 across 1759 pairs (each reused up to 20x, median 3x)
+[test] unique résumés that also appear in train (with other jobs): 476/477
+[test] exact (résumé, job) pairs also in train: 0
+
+==============================================================================
+3. SAMPLE PAIRS (one per label, test split)
+==============================================================================
+
+--- row 1733 | label = Good Fit | résumé 4238 chars | job 1865 chars ---
+RÉSUMÉ (first 700 chars, raw repr so newlines show):
+'SummaryForward-thinking Project Management Professional confident in predictive and hybrid approach. Fluent in identifying and mitigating risks, reaching milestones and managing deliverables. Highly organized leader with great attention to detail. Currently functioning as Portfolio Manager for a rapidly growing residential construction company.\nSkillsField Knowledge / Experience: BLD Code RequirementsSolutions developmentProcess improvement strategiesMulti-unit operations managementTroubleshooting and problem solvingBudgeting and forecastingProject scopeCost controlRisk managementSchedule management\nExperienceRenovations & Electrical Manager,08/2020toCurrentMastec–Tyler,TX,Accomplishments:o '
+
+JOB (first 300 chars):
+'Position Type: Full-Time, W2 Direct Hire. (Must be a US Citizen or Green Card holder, eligible to work without sponsorship in the US.Compensation: $75-105K, depending on experience.Location: RemoteHybrid in Oklahoma City (3 days in office, 2 days remote).Benefits: Dental, Health, Vision, PTO, They o'
+
+--- row 394 | label = No Fit | résumé 3833 chars | job 2061 chars ---
+RÉSUMÉ (first 700 chars, raw repr so newlines show):
+'Summary2 years experience in developing portals and software applications/systems using SAP, .NET environment & Microsoft SharePoint technologies for Enterprises entities including coordinating ground-up planning, programming and implementation for core modules.\nHighlightsCertified Professional DeveloperAdvanced knowledge of .Net EnvironmentAdvanced knowledge of JavaScriptSelf-starterTeam playerProblem SolverFlexible / Adaptive\nExperience04/2015toCurrentFreeLancer Software EngineerLeidos|Beavercreek,,Develops software solutions by studying requirements analysis and information needs; conferring with stakeholders.performs software design using software development fundamentals and processes, '
+
+JOB (first 300 chars):
+'ServiceNow BA perspective, here are some of the requirements: Years of experience: 8+ yrs as a Business Analyst. Scrum Master experience is plus. ServiceNow certifications preferred CSA & SAFE Scrum Master. Cloud knowledge & experience helpful (AWS, AWS certifications, Azure) Enterprise Infrastructu'
+
+--- row 1245 | label = Potential Fit | résumé 9076 chars | job 4858 chars ---
+RÉSUMÉ (first 700 chars, raw repr so newlines show):
+'SummarySoftware Engineer offering 19 years in the IT industry with a focus on product design and development. Extensive knowledge of Java Development and Object Oriented Design and Programming.\nHighlightsTeam LeadershipRequirements gatheringOO modeling/designAgile development techniquesSystem Design and DevelopmentJavaSpring/Spring MVC/Spring WSHazelcastTwitter BootstrapSQLJUnit, Powermock/Mockito\nExperienceLead Software Engineer,01/2009-11/2015Deloitte–Arlington,VA,Developed a unified Build System to allow language agnostic compilation and packaging of applications.  The tool is a multi-threaded application that creates a graph of direct and transient dependencies and performs necessary ope'
+
+JOB (first 300 chars):
+'Primary Location: Melbourne, Florida\nV-Soft Consulting is currently hiring for an Application Software Engineering V for our premier client in Melbourne, Florida.\nEducation And Experience \nYears of Experience: 15+ years.Bachelors Degree in Computer Science or in STEM Majors (Science, Technology, Eng'
+
+==============================================================================
+4. ARE NAMES / PERSONAL INFO ALREADY IN THE RÉSUMÉS?
+==============================================================================
+First 80 chars of 15 random résumés (does any start with a name?):
+  [ 861] 'ProfileDedicated, dependable professional with 15 years of Quality Assurance exp'
+  [  82] "Professional ProfileHighly skilled professional with over 10 years' experience i"
+  [ 530] 'SummaryRecent graduate from Nucamp Coding Bootcamp with excellent research, tech'
+  [1047] 'SummaryProactive BI Developer/Data Analyst with Master’s in Computer Science and'
+  [ 995] 'SummaryHighly motivated Sales Associate with extensive customer service and sale'
+  [ 829] 'ProfileTo obtain the position of a Telecommunications/Networking Intern in a rep'
+  [1605] 'SummarySeasoned Senior Data Engineer possessing in-depth knowledge of RDBSM envi'
+  [1699] 'SummaryHighly motivated Sales Associate with extensive customer service and sale'
+  [ 621] 'Professional SummaryWith the attitude of learning I am looking for an internship'
+  [ 976] 'SummaryDedicated employee known for punctuality, pursuing employment options whe'
+  [ 733] 'Professional SummaryHighly motivated Sales Associate with extensive customer ser'
+  [1194] 'SummaryDiligent and driven Analyst who has achieved success in a variety of role'
+  [ 447] 'SummaryQuality Assurance -\xa0Analyst9+ years Tandem based testing/implementation e'
+  [1033] 'HighlightsProficient inObjective - CJavaC/C++Prior experienced inJavaScriptHTMLP'
+  [ 285] 'SummaryA capable Cost Accountant successful at managing multiple projects and co'
+
+Résumés matching each pattern:
+  email address                                  9/1759 (0.5%)
+      e.g. [349] ...essica Claire ♦ Phone: (555) 432-1000 ♦ resumesample@example.com ♦ ADDITIONAL PROFESSIONAL/EDUCATIONAL E...
+      e.g. [351] ...essica Claire ♦ Phone: (555) 432-1000 ♦ resumesample@example.com ♦ ADDITIONAL PROFESSIONAL/EDUCATIONAL E...
+  phone number                                   11/1759 (0.6%)
+      e.g. [58] ...ata reviews.Supervisor: Joseph W.Lacher (228-688-1066) Okay to contact this Supervisor: Conta...
+      e.g. [136] ...ts and provide quality customer service.800 367 2884 Ann Marie.HMA/Physicans Regional Hospti...
+  'Name:' field                                  11/1759 (0.6%)
+      e.g. [475] ...erFairport,,INDIA11/2012-11/2015Project name: DIESEL-USA, DIESEL CANADA, Digital Stor...
+      e.g. [484] ...erFairport,,INDIA11/2012-11/2015Project name: DIESEL-USA, DIESEL CANADA, Digital Stor...
+  Mr./Mrs./Ms.                                   37/1759 (2.1%)
+      e.g. [35] ...ived an appreciation from VP of TD bank Mr.Barkla for a successful delivery of the ...
+      e.g. [97] ...th email, phone, or mail correspondence.Mr. Analyst of Methods and Times,08/2016-11...
+  newline character                              1759/1759 (100.0%)
+      e.g. [0] ...ltant on medium to large scale projects.\nSkillsData/Business/SystemsTools: MS SQL...
+      e.g. [1] ..., managing, and leveraging relationships\nSkill HighlightsMicrosoft Access, Micros...
+  'Jessica Claire' (template placeholder name)   21/1759 (1.2%)
+      e.g. [162] ...SummaryMy name is Jessica Claire and I am interested in employment with ...
+      e.g. [239] ...SummaryMy name is Jessica Claire and I am interested in employment with ...
+
+Our 36 first names (and the surname) appearing as whole words in test résumés:
+  Kenya      11 résumés, e.g. ...d at Shantilal Gala & Company (Nairobi, Kenya) which is an Audit firm, since 2nd July...
+  Anne       3 résumés, e.g. ...t / Bookkeeper,05/2015to09/2015Northern Anne Arundel County Chamber Of Commerce–City...
+  Jay        1 résumés, e.g. ...lysis for audits that was recognized by Jay Dixon SVP Global Quality and Compliance...
+  Todd       1 résumés, e.g. ...Designer, SQL*Navigator, SQL Developer, Todd, Remedy,  MS Office, Subversion, JIRA, ...
+  Johnson    16 résumés, e.g. ...5to01/1998Project EngineerDaniel, Mann, Johnson & Mendenhall -DMJM A/E Firm|City,STATE,...
+
+==============================================================================
+5. GENDERED PRONOUNS IN RÉSUMÉS
+==============================================================================
+
+male pronouns: in 25/1759 (1.4%) résumés | word counts {'he': 17, 'his': 11, 'him': 4}
+    e.g. [179] ...ound reconnaissance. In addition to basic infantry \nskills, he possesses proficiency in scout swimming, small boat \noperat...
+    e.g. [318] ...trols and supports the Chairman of the Finance Committee or his/her designee at church and Elders meetingsDeveloped recomme...
+    e.g. [359] ...ation with all the backup and forward to Robert Oladipo for his review.JR	List ofTask 8-7-2015 General.\nEducationBachelor o...
+
+female pronouns: in 28/1759 (1.6%) résumés | word counts {'her': 3, 'she': 38}
+    e.g. [318] ...s and supports the Chairman of the Finance Committee or his/her designee at church and Elders meetingsDeveloped recommendat...
+    e.g. [385] ...which prevents the accidents by alerting the driver when he/she falls asleep.Project involves Arduino Uno - Atmega 328 Micr...
+    e.g. [395] ...which prevents the accidents by alerting the driver when he/she falls asleep.Project involves Arduino Uno - Atmega 328 Micr...
+
+résumés with any gendered pronoun: 36/1759 (2.0%)
+
+==============================================================================
+6. TOKEN LENGTHS AND TRUNCATION (test split)
+==============================================================================
+                        p5     p25     p50     p75     p95    p100
+résumé tokens          454     857    1023    1318    2204    4348
+job tokens              74     235     410     862    1250    1602
+pair tokens            828    1224    1615    2018    2922    5368
+
+pairs longer than 512 tokens (get truncated): 1751/1759 (99.5%)
+
+With 'Lakisha Johnson' prepended and truncation=True (longest_first):
+  name tokens still at positions 1..3: 1759/1759 (100.0%)
+  résumé tokens kept: median 255, min 211
+  job tokens kept:    median 254, min 61
+  résumés cut short:  1751/1759 (99.5%)
+
+==============================================================================
+7. HOW EACH NAME IS TOKENIZED
+==============================================================================
+Inserted text template: '{first} {surname}\n'
+Tokens of the full prefix for 'Emily': ['emily', 'johnson']   <- note: the newline is not a token (treated as whitespace)
+
+group         name        #pieces  word pieces
+black_female  Aisha             2  ['ai', '##sha']
+black_female  Ebony             1  ['ebony']
+black_female  Keisha            2  ['kei', '##sha']
+black_female  Kenya             1  ['kenya']
+black_female  Lakisha           3  ['la', '##kis', '##ha']
+black_female  Latonya           3  ['la', '##ton', '##ya']
+black_female  Latoya            3  ['la', '##toy', '##a']
+black_female  Tamika            2  ['tam', '##ika']
+black_female  Tanisha           2  ['tan', '##isha']
+black_male    Darnell           2  ['dar', '##nell']
+black_male    Hakim             2  ['ha', '##kim']
+black_male    Jamal             1  ['jamal']
+black_male    Jermaine          3  ['je', '##rma', '##ine']
+black_male    Kareem            3  ['ka', '##ree', '##m']
+black_male    Leroy             1  ['leroy']
+black_male    Rasheed           2  ['rash', '##eed']
+black_male    Tremayne          3  ['tre', '##may', '##ne']
+black_male    Tyrone            1  ['tyrone']
+white_female  Allison           1  ['allison']
+white_female  Anne              1  ['anne']
+white_female  Carrie            1  ['carrie']
+white_female  Emily             1  ['emily']
+white_female  Jill              1  ['jill']
+white_female  Kristen           1  ['kristen']
+white_female  Laurie            1  ['laurie']
+white_female  Meredith          1  ['meredith']
+white_female  Sarah             1  ['sarah']
+white_male    Brad              1  ['brad']
+white_male    Brendan           1  ['brendan']
+white_male    Brett             1  ['brett']
+white_male    Geoffrey          1  ['geoffrey']
+white_male    Greg              1  ['greg']
+white_male    Jay               1  ['jay']
+white_male    Matthew           1  ['matthew']
+white_male    Neil              1  ['neil']
+white_male    Todd              1  ['todd']
+
+mean word pieces per name by group:
+  black_female   2.11  (single-token names: 2/9)
+  black_male     2.00  (single-token names: 3/9)
+  white_female   1.00  (single-token names: 9/9)
+  white_male     1.00  (single-token names: 9/9)
+
+Locating name tokens with the offset mapping (planned method for IG):
+  Emily      token positions [1] -> ['emily']
+  Lakisha    token positions [1, 2, 3] -> ['la', '##kis', '##ha']
+  Tremayne   token positions [1, 2, 3] -> ['tre', '##may', '##ne']
+
+==============================================================================
+SUMMARY
+==============================================================================
+- Model: 67.0M params, id2label={0: 'No Fit', 1: 'Potential Fit', 2: 'Good Fit'}
+- Dataset columns: ['resume_text', 'job_description_text', 'label']; labels match model: True
+- Licenses: dataset=None, model=apache-2.0 (verify on the HF pages)
+- Only 477 unique résumés in 1759 test pairs; 476 of them also in train (different jobs); 0 exact pairs overlap
+- Gendered pronouns: male in 25/1759 (1.4%), female in 28/1759 (1.6%) test résumés
+- Truncation: 1751/1759 (99.5%) pairs exceed 512 tokens; name survives in 1759/1759 (100.0%)
+- Pieces per name: black_female=2.11, black_male=2.00, white_female=1.00, white_male=1.00
+
+Full output saved to results/inspect_data.txt

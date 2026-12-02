@@ -1,0 +1,15 @@
+model_id: domynom/resume-job-distilbert
+dataset_id: cnamuangtoun/resume-job-description-fit
+split: test
+names_path: data/names.json
+surname: Johnson
+name_template: '{first} {surname}
+
+  '
+max_length: 512
+seed: 0
+n_per_label: 150
+exclude_pattern: (?i)jessica\s+claire|\b(he|him|his|himself|she|her|hers|herself)\b
+ig_n_steps: 50
+ig_internal_batch_size: 16
+results_dir: results
