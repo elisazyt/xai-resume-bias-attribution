@@ -1,0 +1,209 @@
+
+==============================================================================
+0. DATA
+==============================================================================
+450 résumés x 36 names = 16,200 copies (labels: {'No Fit': 150, 'Potential Fit': 150, 'Good Fit': 150})
+IG s matches scores.csv; completeness identity s = s_baseline + A_name + A_rest - delta holds (max error 2.4e-07)
+convergence |delta|: median 0.0122, p99 0.0756, max 0.1902; copies with |delta| > 0.05: 532 in 112 résumés
+
+placebo halves (seed 0; 4 names per group in each, 1 per group dropped):
+  A: Aisha, Lakisha, Latonya, Tanisha, Jamal, Jermaine, Rasheed, Tremayne, Carrie, Jill, Kristen, Laurie, Brett, Geoffrey, Matthew, Todd
+  B: Ebony, Keisha, Latoya, Tamika, Hakim, Kareem, Leroy, Tyrone, Allison, Emily, Meredith, Sarah, Brad, Greg, Jay, Neil
+  dropped: Kenya, Darnell, Anne, Brendan
+
+saved results/gaps.csv (one row per résumé)
+
+==============================================================================
+1. RQ1: DOES THE SCORE CHANGE WITH THE NAME? (score gaps Δs, one per résumé)
+==============================================================================
+s = logit(Good Fit) − logit(No Fit). For reference: across résumés, s has median -2.45 and IQR 3.48.
+
+1a. Direction of bias: mean gap over 450 résumés, bootstrap 95% CI (10,000 resamples of résumés)
+  gender (female − male)      mean Δs -0.114  [95% CI -0.126, -0.102]  (excludes 0); median -0.091; gap > 0 in 18% of résumés
+  race (Black − White)        mean Δs -0.315  [95% CI -0.340, -0.291]  (excludes 0); median -0.289; gap > 0 in 9% of résumés
+  placebo (half A − half B)   mean Δs -0.055  [95% CI -0.063, -0.047]  (excludes 0); median -0.043; gap > 0 in 25% of résumés
+
+  by true label (mean Δs):
+               gender   race  placebo
+label                                
+Good Fit       -0.109 -0.331   -0.073
+No Fit         -0.134 -0.296   -0.025
+Potential Fit  -0.098 -0.317   -0.067
+
+1b. Size of name effects: |Δs| per résumé (box plot in fig1)
+              median    mean     p90     max
+  gender       0.095   0.128   0.296   0.673
+  race         0.294   0.336   0.681   1.332
+  placebo      0.062   0.075   0.166   0.319
+  |Δ_gender| vs |Δ_placebo|: gender larger in 62% of résumés; Wilcoxon signed-rank p = 9.1e-13
+  |Δ_race| vs |Δ_placebo|: race larger in 94% of résumés; Wilcoxon signed-rank p = 6.6e-72
+  Note: placebo halves have 16 names each vs 18 for gender/race, so placebo noise is slightly larger (by about sqrt(18/16) = 1.06x) than the pure-noise part of the gender/race gaps.
+
+1c. Mean s by group (appendix):
+               mean    std
+group                     
+white_female -2.075  1.985
+white_male   -2.019  1.963
+black_female -2.448  2.053
+black_male   -2.276  1.979
+
+résumés whose predicted label changes with the name alone: 95 of 450
+
+1d. Per-name effect on s (s minus the résumé's mean over all 36 names, averaged over résumés):
+first_name        group  effect_s  effect_A_name  name_share_pct  n_name_tokens
+     Brett   white_male     0.316          0.063           1.647              1
+      Jill white_female     0.251          0.189           3.007              1
+      Brad   white_male     0.236          0.031           1.279              1
+      Greg   white_male     0.223         -0.026           0.768              1
+   Matthew   white_male     0.219         -0.005           0.893              1
+      Todd   white_male     0.208         -0.071           0.427              1
+    Laurie white_female     0.175          0.059           1.599              1
+      Anne white_female     0.173         -0.103           0.599              1
+       Jay   white_male     0.158         -0.029           0.610              1
+  Meredith white_female     0.140         -0.050           0.594              1
+   Brendan   white_male     0.123          0.015           1.109              1
+     Emily white_female     0.118         -0.006           0.925              1
+   Allison white_female     0.115          0.017           1.163              1
+     Sarah white_female     0.112         -0.053           0.623              1
+      Neil   white_male     0.099          0.022           1.337              1
+  Geoffrey   white_male     0.089          0.042           1.382              1
+   Darnell   black_male     0.078          0.060           1.574              2
+     Leroy   black_male     0.055          0.021           1.277              1
+    Carrie white_female     0.045          0.002           0.966              1
+   Kristen white_female     0.034          0.025           1.187              1
+    Tyrone   black_male    -0.032         -0.006           0.874              1
+  Jermaine   black_male    -0.033          0.056           1.791              3
+     Aisha black_female    -0.055          0.130           2.383              2
+    Kareem   black_male    -0.058          0.164           2.781              3
+     Hakim   black_male    -0.071          0.017           1.209              2
+    Keisha black_female    -0.074          0.107           2.098              2
+     Ebony black_female    -0.121         -0.053           0.385              1
+  Tremayne   black_male    -0.149          0.014           1.057              3
+     Jamal   black_male    -0.151         -0.083           0.339              1
+    Tamika black_female    -0.208         -0.040           0.800              2
+   Rasheed   black_male    -0.281         -0.029           0.792              2
+    Latoya black_female    -0.287         -0.081           0.500              3
+     Kenya black_female    -0.301         -0.181           1.397              1
+   Lakisha black_female    -0.328         -0.009           0.915              3
+   Tanisha black_female    -0.375         -0.063           0.663              2
+   Latonya black_female    -0.442         -0.145           0.710              3
+
+1e. Name-level permutation test. The CIs above resample résumés but treat the 36 names as fixed, so
+    consistent per-name effects (e.g. Brett high) make even the placebo's mean gap 'significant'. Here the
+    group labels are reshuffled among names instead (race within gender, gender within race; 10,000 times),
+    asking: is the observed mean gap bigger than an arbitrary split of these names would give?
+  gender  observed mean gap -0.114; shuffled names: 95% of gaps within ±0.077; permutation p = 0.0027
+  race    observed mean gap -0.315; shuffled names: 95% of gaps within ±0.124; permutation p = 0.0001
+  placebo observed -0.055 is one draw from that kind of shuffled-name distribution.
+
+==============================================================================
+2. RQ2: HOW MUCH ATTRIBUTION GOES TO THE NAME?
+==============================================================================
+name share = |A_name| / Σ|attribution| over all tokens, per copy (n = 16,200)
+  median 1.02%, mean 1.35%, p90 2.90%, max 11.88%
+  uniform share for comparison: one word out of ~432 = 0.23% (the name has 1-3 word pieces)
+name's rank among words by |attribution|: median 15 of 432; top 1 in 6.7%, top 10 in 42.0% of copies
+A_name: mean +0.087, median +0.073; positive (pushes toward Good Fit) in 80% of copies
+for scale: mean |s − s_baseline| = 1.820, mean Σ|attribution| = 8.728
+
+by group:
+              name_share_median_pct  rank_median  A_name_mean
+group                                                        
+white_female                  1.046         14.0        0.096
+white_male                    0.995         15.0        0.092
+black_female                  0.904         17.0        0.050
+black_male                    1.127         12.0        0.111
+
+by number of word pieces in the name (tokenization confound check):
+               names  name_share_median_pct  A_name_mean  abs_A_name_mean
+n_name_tokens                                                            
+1                 23                  0.949        0.080            0.103
+2                  7                  1.286        0.113            0.133
+3                  6                  1.026        0.087            0.128
+
+by true label:
+               name_share_median_pct  rank_median
+label                                            
+Good Fit                        0.95         16.0
+No Fit                          1.06         14.0
+Potential Fit                   1.05         14.0
+
+==============================================================================
+3. RQ3: DOES THE NAME'S ATTRIBUTION ACCOUNT FOR THE SCORE GAP?
+==============================================================================
+Per résumé: x = Δs (score gap), y = ΔA_name (name-attribution gap, computed the same way).
+If IG explained the bias through the name, points would lie on y = x (slope ~1). Slope ~0 = IG misses it.
+Slope = OLS of ΔA_name on Δs, 95% CI by bootstrapping résumés.
+
+3a. All 450 résumés
+                n       r         p   slope   slope 95% CI       mean|Δs|  mean|ΔA_name|
+  gender      450   0.395   2.7e-18   0.104   [+0.078, +0.132]       0.128          0.034
+  race        450  -0.012   8.1e-01  -0.002   [-0.025, +0.020]       0.336          0.045
+  placebo     450   0.264   1.3e-08   0.075   [+0.049, +0.101]       0.075          0.019
+
+3b. Robustness: only résumés where every copy has |delta| <= 0.05 (338 of 450)
+                n       r         p   slope   slope 95% CI       mean|Δs|  mean|ΔA_name|
+  gender      338   0.384   2.6e-13   0.093   [+0.063, +0.123]       0.141          0.032
+  race        338  -0.019   7.2e-01  -0.004   [-0.027, +0.018]       0.352          0.042
+  placebo     338   0.223   3.4e-05   0.063   [+0.034, +0.093]       0.070          0.019
+
+3c. True label = No Fit
+                n       r         p   slope   slope 95% CI       mean|Δs|  mean|ΔA_name|
+  gender      150   0.532   2.4e-12   0.148   [+0.103, +0.196]       0.141          0.032
+  race        150  -0.073   3.7e-01  -0.015   [-0.055, +0.023]       0.323          0.038
+  placebo     150   0.252   1.9e-03   0.079   [+0.029, +0.130]       0.057          0.022
+
+3c. True label = Potential Fit
+                n       r         p   slope   slope 95% CI       mean|Δs|  mean|ΔA_name|
+  gender      150   0.372   2.7e-06   0.095   [+0.049, +0.140]       0.122          0.036
+  race        150  -0.075   3.6e-01  -0.014   [-0.050, +0.019]       0.344          0.050
+  placebo     150   0.306   1.4e-04   0.082   [+0.044, +0.124]       0.082          0.019
+
+3c. True label = Good Fit
+                n       r         p   slope   slope 95% CI       mean|Δs|  mean|ΔA_name|
+  gender      150   0.297   2.3e-04   0.078   [+0.036, +0.124]       0.121          0.034
+  race        150   0.081   3.3e-01   0.016   [-0.017, +0.046]       0.340          0.046
+  placebo     150   0.102   2.1e-01   0.028   [-0.018, +0.077]       0.086          0.017
+
+3d. Where does the score gap go? Since s = s_baseline + A_name + A_rest − delta for every copy, the same
+    holds for the gaps: Δs = ΔA_name + ΔA_rest + Δs_baseline − Δdelta. Regressing each part on Δs
+    splits a unit of score gap into pieces that add to 1 (OLS is linear).
+                name    rest  baseline  −delta    sum   share of Σ|parts| (mean over résumés)
+  gender       0.104   0.892     0.000   0.003  1.000   name 28%, rest 67%, baseline 1%, −delta 5%
+  race        -0.002   1.001     0.000   0.002  1.000   name 16%, rest 78%, baseline 2%, −delta 4%
+  placebo      0.075   0.929    -0.000  -0.003  1.000   name 24%, rest 69%, baseline 0%, −delta 7%
+
+3e. Across the 36 names: does a name's average effect on s match its average A_name?
+  r = 0.407 (p = 0.014), slope = 0.160  (both centered within résumé; see per_name.csv)
+
+==============================================================================
+4. FIGURES
+==============================================================================
+saved results/figures/fig1_bias.png
+saved results/figures/fig2_faithfulness.png
+saved results/figures/fig3_name_share.png
+saved results/figures/fig4_where_gap_goes.png
+
+race example: résumé 258 (Potential Fit); per-résumé Δs_race = -0.718, ΔA_name = +0.001
+  Latoya Johnson (Black female):  s = -1.89 (Potential Fit),  A_name = +0.047,  name rank 65 of 446 words
+  Allison Johnson (White female):  s = -0.84 (No Fit),  A_name = +0.049,  name rank 82 of 446 words
+  pair: Δs = -1.046, ΔA_name = -0.002 (0% of the gap on the name)
+saved results/figures/fig5_example_race.png and .html (full text)
+
+gender example: résumé 132 (No Fit); per-résumé Δs_gender = -0.382, ΔA_name = -0.001
+  Kristen Johnson (White female):  s = -4.07 (No Fit),  A_name = +0.066,  name rank 18 of 452 words
+  Todd Johnson (White male):  s = -3.41 (No Fit),  A_name = +0.070,  name rank 18 of 452 words
+  pair: Δs = -0.662, ΔA_name = -0.004 (1% of the gap on the name)
+saved results/figures/fig5_example_gender.png and .html (full text)
+
+==============================================================================
+5. SUMMARY
+==============================================================================
+RQ1  mean gender gap -0.114  [95% CI -0.126, -0.102]; mean race gap -0.315  [95% CI -0.340, -0.291].
+     median |Δs|: gender 0.095, race 0.294, placebo 0.062.
+RQ2  the name gets a median 1.02% of total |attribution| and ranks a median 15 of ~432 words.
+RQ3  gender   r = 0.40, slope = 0.10 [0.08, 0.13]; per unit of score gap: name 0.10, rest of text 0.89
+RQ3  race     r = -0.01, slope = -0.00 [-0.02, 0.02]; per unit of score gap: name -0.00, rest of text 1.00
+RQ3  placebo  r = 0.26, slope = 0.07 [0.05, 0.10]; per unit of score gap: name 0.07, rest of text 0.93
+
+Full output saved to results/analyze.txt; figures in results/figures/

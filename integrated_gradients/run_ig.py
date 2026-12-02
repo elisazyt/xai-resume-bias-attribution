@@ -129,7 +129,7 @@ def run_resume(rid):
     # Token-level data first, then the CSV: the CSV's existence marks the résumé as done.
     tmp = OUT / f"resume_{rid:03d}.tmp.npz"
     np.savez_compressed(tmp, token_attr=attr, input_ids=ids, lengths=lengths, name_pos=name_pos,
-                        first_name=g["first_name"].to_numpy())
+                        first_name=g["first_name"].to_numpy(dtype=str))
     os.replace(tmp, OUT / f"resume_{rid:03d}.npz")
     keep = ["s", "s_baseline", "A_name", "A_rest", "total_abs_attr", "name_share", "name_word_rank", "n_words",
             "name_tokens", "n_name_tokens", "delta", "rel_delta", "top10"]

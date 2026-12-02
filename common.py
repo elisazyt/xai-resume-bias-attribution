@@ -1,4 +1,4 @@
-"""Small helpers shared by the numbered step scripts (00_, 01_, ...)."""
+"""Small helpers shared by the step scripts."""
 import json
 import os
 import sys
